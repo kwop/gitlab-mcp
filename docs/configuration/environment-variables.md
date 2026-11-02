@@ -308,6 +308,10 @@ another host, the cookies are sent on a redirect to that host only when it is li
 `GITLAB_ALLOWED_HOSTS`. See [Single sign-on redirects](#single-sign-on-redirects) for
 what to list, the security trade-off, and the warning that names the host.
 
+### `CF_TOKEN`
+
+Cloudflare Access token for GitLab instances protected by Cloudflare Access. When set, the `cf-access-token` header is included in all GitLab API requests. CLI arg: `--cf-token`.
+
 ### `GITLAB_USE_OAUTH`
 
 Set to `true` to enable local browser-based OAuth2 authentication.
