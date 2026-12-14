@@ -217,12 +217,17 @@ describe("doctor --probe with a Cloudflare Access service token", { timeout: 60_
     assertNoValueInOutput(run);
   });
 
-  test("follows a redirect exactly as before for CF_TOKEN alone", async () => {
+  // Since upstream v3.1.x the probe's fetch is the redirect-validating client from
+  // auth/session-store.ts: cf-access-token is a credential header, so it stays on the
+  // GitLab origin, and a redirect to a non-public address is refused outright.
+  test("keeps cf-access-token on the GitLab origin for CF_TOKEN alone", async () => {
     const run = await probe({ CF_TOKEN: DUMMY_CF_TOKEN }, redirectingApiUrl);
 
-    assert.equal(run.code, 0, run.stderr);
+    assert.equal(run.code, 1, "the probe reports the refused redirect as a failure");
+    assert.match(run.stdout, /Refusing to follow redirect/);
     assert.deepEqual(run.received, [{ "cf-access-token": DUMMY_CF_TOKEN }]);
-    assert.deepEqual(receivedElsewhere, [{ "cf-access-token": DUMMY_CF_TOKEN }]);
+    assert.deepEqual(receivedElsewhere, []);
+    assertNoValueInOutput(run);
   });
 });
 

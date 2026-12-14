@@ -127,6 +127,11 @@ stderr qui nomme la variable, jamais sa valeur. Aucune des deux : rien ne change
    elle renvoie le dispatcher tel quel. `probeGitLabUser()` n'a pas de
    dispatcher : il passe `redirect: "manual"` quand le service token est
    configuré. Ne pas retirer ces deux protections lors d'un conflit.
+   Depuis upstream v3.1.x, le `fetch` de `index.ts` vient de
+   `auth/session-store.ts` (`wrapWithValidatedRedirects`) : sur une redirection
+   cross-origin il retire déjà tout `CREDENTIAL_HEADERS` (dont `cf-access-token`)
+   et refuse une adresse non publique. Avec `CF_TOKEN` seul, la sonde ne suit
+   donc plus une redirection vers une autre origine avec le token.
 4. **Partout où `cf-access-token` est posé, et seulement là**, la ligne suivante est :
    ```ts
    ...(CF_TOKEN ? { "cf-access-token": CF_TOKEN } : {}),
